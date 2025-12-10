@@ -1,0 +1,7 @@
+{
+  "name": "ChefIA - Assistente Gastronômico",
+  "description": "Um assistente de culinária inteligente que ouve você e ajuda com receitas, dicas e planejamentos de refeições.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}
