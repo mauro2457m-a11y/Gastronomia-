@@ -1,11 +1,44 @@
 import React from 'react';
-import ReactMarkdown from 'react-markdown';
 import { Message, Sender } from '../types';
 import { User, ChefHat } from 'lucide-react';
 
 interface ChatMessageProps {
   message: Message;
 }
+
+// Simple text formatter to handle bold (**text**) and newlines without heavy libraries
+const FormatText = ({ content }: { content: string }) => {
+  if (!content) return null;
+
+  // Split by double newlines for paragraphs
+  const paragraphs = content.split(/\n\n+/);
+
+  return (
+    <>
+      {paragraphs.map((paragraph, pIndex) => {
+        // Process bold syntax within the paragraph
+        const parts = paragraph.split(/(\*\*.*?\*\*)/g);
+        
+        return (
+          <p key={pIndex} className="mb-2 last:mb-0">
+            {parts.map((part, i) => {
+              if (part.startsWith('**') && part.endsWith('**')) {
+                return <strong key={i} className="font-semibold text-orange-700">{part.slice(2, -2)}</strong>;
+              }
+              // Handle single newlines as <br /> within paragraph
+              return part.split('\n').map((line, j, arr) => (
+                <React.Fragment key={`${i}-${j}`}>
+                  {line}
+                  {j < arr.length - 1 && <br />}
+                </React.Fragment>
+              ));
+            })}
+          </p>
+        );
+      })}
+    </>
+  );
+};
 
 export const ChatMessage: React.FC<ChatMessageProps> = ({ message }) => {
   const isUser = message.sender === Sender.User;
@@ -33,8 +66,8 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({ message }) => {
                 <span>🎤 Áudio enviado</span>
               </div>
             ) : (
-              <div className="prose prose-sm md:prose-base max-w-none dark:prose-invert prose-orange">
-                <ReactMarkdown>{message.content}</ReactMarkdown>
+              <div className="prose-sm md:prose-base">
+                <FormatText content={message.content} />
               </div>
             )}
           </div>
