@@ -18,7 +18,16 @@ const App: React.FC = () => {
   const [messages, setMessages] = useState<Message[]>([WELCOME_MESSAGE]);
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [apiKey, setApiKey] = useState(() => localStorage.getItem('chefia_api_key') || '');
+  
+  // Safe localStorage access
+  const [apiKey, setApiKey] = useState(() => {
+    try {
+      return localStorage.getItem('chefia_api_key') || '';
+    } catch {
+      return '';
+    }
+  });
+
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
@@ -32,8 +41,12 @@ const App: React.FC = () => {
   }, [messages, hasStarted]);
 
   useEffect(() => {
-    if (apiKey) {
-      localStorage.setItem('chefia_api_key', apiKey);
+    try {
+      if (apiKey) {
+        localStorage.setItem('chefia_api_key', apiKey);
+      }
+    } catch (e) {
+      // Ignore storage errors
     }
   }, [apiKey]);
 
